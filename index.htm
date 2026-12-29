@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聲旁大冒險 - 言語治療互動教材（書面語版）</title>
+<style>
+  :root {
+    --bg: #fdfbf7;
+    --primary: #4a90e2;
+    --secondary: #f5a623;
+    --success: #50b83c;
+    --danger: #de3618;
+    --purple: #8b5cf6;
+    --card: #ffffff;
+    --text: #2c3e50;
+  }
+  * { box-sizing: border-box; font-family: "PingFang HK", "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; padding: 0; background: var(--bg); color: var(--text); text-align: center; user-select: none; }
+  header {
+    background: #ffffff; padding: 12px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .title { font-size: 1.35rem; font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .stats { display: flex; gap: 12px; font-weight: bold; font-size: 1.05rem; align-items: center; flex-wrap: wrap; }
+  .badge { background: #fff3cd; padding: 6px 14px; border-radius: 20px; border: 1px solid #ffeeba; }
+  .badge-shop { background: #ede9fe; border-color: #ddd6fe; color: #5b21b6; cursor: pointer; transition: 0.2s; }
+  .badge-shop:hover { background: #ddd6fe; transform: translateY(-1px); }
+  nav { display: flex; justify-content: center; gap: 8px; padding: 12px; flex-wrap: wrap; background: #eef4fa; }
+  nav button {
+    padding: 9px 14px; border: none; border-radius: 8px; background: white; color: var(--text);
+    font-size: 0.96rem; font-weight: bold; cursor: pointer; transition: 0.2s; border: 2px solid transparent;
+  }
+  nav button.active { background: var(--primary); color: white; }
+  nav button.shop-btn { border-color: var(--purple); color: var(--purple); }
+  nav button.shop-btn.active { background: var(--purple); color: white; }
+  nav button:hover:not(.active) { border-color: var(--primary); }
+  .container { max-width: 980px; margin: 18px auto; padding: 15px; }
+  .card { background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+  .btn {
+    padding: 10px 18px; border-radius: 8px; border: none; background: var(--primary);
+    color: white; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: 0.2s;
+  }
+  .btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+  .btn:disabled { background: #cbd5e1; cursor: not-allowed; opacity: 0.7; }
+  .btn-secondary { background: var(--secondary); }
+  .btn-success { background: var(--success); }
+  .btn-purple { background: var(--purple); }
+
+  /* 學習模式 */
+  .radical-tabs { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+  .radical-tab {
+    width: 60px; height: 60px; font-size: 1.8rem; font-weight: bold; border-radius: 12px;
+    border: 2px solid var(--primary); background: white; cursor: pointer;
+  }
+  .radical-tab.active { background: var(--primary); color: white; }
+  .word-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 15px; }
+  .word-item {
+    border: 2px solid #e2e8f0; border-radius: 12px; padding: 15px; cursor: pointer;
+    transition: transform 0.15s; background: #fafcff;
+  }
+  .word-item:hover { transform: translateY(-3px); border-color: var(--primary); }
+  .word-emoji { font-size: 2.5rem; margin-bottom: 8px; }
+  .word-text { font-size: 1.3rem; font-weight: bold; }
+  .derived-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 14px; }
+  .derived-card {
+    background: #f8fafc; padding: 12px; border-radius: 12px; cursor: pointer;
+    border: 2px solid #cbd5e1; transition: 0.15s; text-align: center;
+  }
+  .derived-card:hover { background: #eff6ff; border-color: var(--primary); transform: translateY(-2px); }
+  .derived-char { font-size: 1.85rem; font-weight: bold; color: #1e293b; }
+  .derived-rad-tag { display: inline-block; font-size: 0.82rem; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 10px; margin: 4px 0; }
+  .derived-words { font-size: 0.98rem; color: #334155; font-weight: bold; margin-top: 4px; }
+
+  /* 第一階段A：小雞與小屋 */
+  .houses-area { display: flex; justify-content: center; gap: 25px; margin: 15px 0; flex-wrap: wrap; }
+  .house {
+    width: 175px; height: 155px; background: #fff8e7; border: 4px dashed var(--secondary);
+    border-radius: 16px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; position: relative; transition: 0.2s; cursor: pointer;
+  }
+  .house.drag-over { background: #ffe8b3; transform: scale(1.06); border-style: solid; }
+  .house-roof { font-size: 2.3rem; }
+  .house-radical { font-size: 2.4rem; font-weight: bold; color: #d97706; }
+  .pen-area {
+    position: relative; height: 280px; background: #e8f5e9; border: 3px solid #a5d6a7;
+    border-radius: 16px; overflow: hidden; margin-top: 15px;
+  }
+  .chick {
+    position: absolute; width: 82px; height: 82px; background: #ffeb3b; border: 3px solid #fbc02d;
+    border-radius: 50%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; cursor: grab; box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+    transition: top 1.8s linear, left 1.8s linear, transform 0.2s;
+  }
+  .chick.selected { border: 4px solid var(--danger); transform: scale(1.12); z-index: 10; }
+  .chick-icon { font-size: 1.25rem; line-height: 1; }
+  .chick-char { font-size: 1.45rem; font-weight: bold; color: #222; }
+
+  /* 階段 1B：聽音尋字 */
+  .listen-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 20px 0; }
+  .draggable-chick-hero {
+    width: 105px; height: 105px; background: #ffeb3b; border: 4px solid #f59e0b;
+    border-radius: 50%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; font-size: 2.5rem; cursor: grab; box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+  }
+  .target-chars-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .char-target-box {
+    width: 110px; height: 110px; background: #ffffff; border: 3px solid #cbd5e1;
+    border-radius: 16px; font-size: 2.6rem; font-weight: bold; display: flex;
+    align-items: center; justify-content: center; cursor: pointer; transition: 0.2s;
+  }
+  .char-target-box:hover { border-color: var(--primary); background: #f0f7ff; }
+
+  /* 階段 1C：打地鼠 */
+  .mole-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+    max-width: 680px; margin: 20px auto; padding: 20px;
+    background: #dcfce7; border-radius: 18px; border: 3px solid #86efac;
+  }
+  .mole-hole {
+    height: 145px; background: #78350f; border-radius: 50% 50% 18px 18px;
+    position: relative; overflow: hidden; border-bottom: 8px solid #451a03;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .mole-entity {
+    width: 88%; height: 122px; background: #d97706; border: 3px solid #92400e;
+    border-radius: 45px 45px 0 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+    transform: translateY(100%); transition: transform 0.22s ease-out;
+  }
+  .mole-entity.up { transform: translateY(0%); }
+  .mole-word-plate {
+    background: #ffffff; border: 2px solid #f59e0b; border-radius: 8px;
+    padding: 4px 10px; font-size: 1.3rem; font-weight: bold; color: #1e293b;
+    margin-bottom: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+  }
+  .mole-face { font-size: 1.7rem; line-height: 1; }
+
+  /* 第二階段：例句配對 */
+  .sentence-box {
+    font-size: 1.45rem; line-height: 1.65; padding: 25px; background: #f8fafc;
+    border-radius: 12px; margin: 20px 0; border-left: 6px solid var(--primary);
+    text-align: left;
+  }
+  .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; max-width: 600px; margin: 0 auto; }
+  .option-btn {
+    padding: 16px; font-size: 1.35rem; font-weight: bold; background: white;
+    border: 2px solid #cbd5e1; border-radius: 12px; cursor: pointer; transition: 0.2s;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #f0f7ff; }
+  .option-btn.eliminated { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; background: #f1f5f9; }
+
+  /* 第三階段：搞笑文章 */
+  .story-box {
+    text-align: left; font-size: 1.45rem; line-height: 2.15; padding: 25px;
+    background: #fffdf9; border: 2px solid #e2e8f0; border-radius: 14px; margin-top: 15px;
+  }
+  .story-char {
+    display: inline-block; padding: 2px 5px; margin: 0 1px; border-radius: 6px;
+    cursor: pointer; transition: 0.15s;
+  }
+  .story-char:hover { background: #e2e8f0; }
+  .story-char.found { background: #bbf7d0; color: #166534; font-weight: bold; border: 1px solid #4ade80; }
+  .story-char.wrong { background: #fecaca; color: #991b1b; }
+  .story-char.hint-flash { animation: pulseHint 1s infinite; background: #fef08a; border: 2px solid #eab308; font-weight: bold; }
+  @keyframes pulseHint {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  /* 金幣商店 */
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 15px; }
+  .shop-item {
+    border: 2px solid #e2e8f0; border-radius: 14px; padding: 16px; background: #ffffff;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    transition: 0.2s;
+  }
+  .shop-item.equipped { border-color: var(--success); background: #f0fdf4; }
+  .shop-preview { font-size: 3rem; margin: 8px 0; }
+  .shop-name { font-size: 1.15rem; font-weight: bold; margin-bottom: 4px; }
+  .shop-desc { font-size: 0.9rem; color: #64748b; margin-bottom: 10px; }
+
+  .feedback { min-height: 36px; font-size: 1.2rem; font-weight: bold; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">
+    <span>🐣</span> 聲旁大冒險（中四言語治療核心教材）
+  </div>
+  <div class="stats">
+    <div class="badge">🪙 金幣: <span id="coin-count">0</span></div>
+    <div class="badge">🔥 連續答對: <span id="combo-count">0</span></div>
+    <div class="badge badge-shop" onclick="switchMode('shop')">🏠 聲旁小屋商店</div>
+  </div>
+</header>
+
+<nav>
+  <button id="tab-learn" class="active" onclick="switchMode('learn')">📖 學習模式</button>
+  <button id="tab-stage1a" onclick="switchMode('stage1a')">🐥 階段1A：小雞回屋</button>
+  <button id="tab-stage1b" onclick="switchMode('stage1b')">🔊 階段1B：聽音餵小雞</button>
+  <button id="tab-stage1c" onclick="switchMode('stage1c')">🔨 階段1C：打地鼠</button>
+  <button id="tab-stage2" onclick="switchMode('stage2')">📝 階段2：詞語配對</button>
+  <button id="tab-stage3" onclick="switchMode('stage3')">📰 階段3：搞笑文章尋寶</button>
+  <button id="tab-shop" class="shop-btn" onclick="switchMode('shop')">🏠 小屋商店</button>
+</nav>
+
+<div class="container">
+  <div id="content-area"></div>
+</div>
+
+<script>
+// ==================== 教學核心資料庫（含「腐」及延伸形聲字配詞） ====================
+const CORE_DATA = {
+  "台": {
+    pinyin: "toi4",
+    words: [
+      { w: "台階", emoji: "🪜" },
+      { w: "舞台", emoji: "🎭" },
+      { w: "擂台", emoji: "🥊" },
+      { w: "台灣", emoji: "🧋" }
+    ],
+    derived: ["胎", "抬", "跆", "怡", "苔"],
+    derivedDetails: [
+      { ch: "胎", rad: "月部", words: ["車胎", "雙胞胎"] },
+      { ch: "抬", rad: "手部", words: ["抬頭", "抬起"] },
+      { ch: "跆", rad: "足部", words: ["跆拳道"] },
+      { ch: "怡", rad: "心部", words: ["心曠神怡", "怡人"] },
+      { ch: "苔", rad: "艸部", words: ["青苔", "舌苔"] }
+    ]
+  },
+  "付": {
+    pinyin: "fu6",
+    words: [
+      { w: "支付", emoji: "💳" },
+      { w: "對付", emoji: "🛡️" },
+      { w: "應付", emoji: "📚" }
+    ],
+    derived: ["咐", "附", "符", "府", "腐"],
+    derivedDetails: [
+      { ch: "咐", rad: "口部", words: ["吩咐", "叮咐"] },
+      { ch: "附", rad: "阜部", words: ["附近", "附加"] },
+      { ch: "符", rad: "竹部", words: ["符合", "音符"] },
+      { ch: "府", rad: "广部", words: ["政府", "學府"] },
+      { ch: "腐", rad: "肉部", words: ["豆腐", "腐爛"] }
+    ]
+  },
+  "主": {
+    pinyin: "zyu2",
+    words: [
+      { w: "主人", emoji: "🐕" },
+      { w: "主任", emoji: "👔" },
+      { w: "主角", emoji: "🌟" },
+      { w: "主要", emoji: "📌" },
+      { w: "公主", emoji: "👸" },
+      { w: "班主任", emoji: "👩‍🏫" }
+    ],
+    derived: ["住", "蛀", "注", "柱", "拄", "駐", "註"],
+    derivedDetails: [
+      { ch: "住", rad: "人部", words: ["居住", "記住"] },
+      { ch: "蛀", rad: "虫部", words: ["蛀牙", "蛀蝕"] },
+      { ch: "注", rad: "水部", words: ["注意", "專注"] },
+      { ch: "柱", rad: "木部", words: ["石柱", "支柱"] },
+      { ch: "拄", rad: "手部", words: ["拄拐杖", "拄着"] },
+      { ch: "駐", rad: "馬部", words: ["駐守", "駐校"] },
+      { ch: "註", rad: "言部", words: ["註冊", "備註"] }
+    ]
+  },
+  "直": {
+    pinyin: "zik6",
+    words: [
+      { w: "直尺", emoji: "📏" },
+      { w: "直角", emoji: "📐" },
+      { w: "直升機", emoji: "🚁" },
+      { w: "直線", emoji: "➖" }
+    ],
+    derived: ["值", "殖", "矗", "植"],
+    derivedDetails: [
+      { ch: "值", rad: "人部", words: ["價值", "值日生"] },
+      { ch: "殖", rad: "歹部", words: ["繁殖", "生殖"] },
+      { ch: "矗", rad: "目部", words: ["矗立"] },
+      { ch: "植", rad: "木部", words: ["植物", "種植"] }
+    ]
+  },
+  "皮": {
+    pinyin: "pei4",
+    words: [
+      { w: "皮帶", emoji: "👖" },
+      { w: "皮膚", emoji: "🧴" },
+      { w: "皮鞋", emoji: "👞" },
+      { w: "頑皮", emoji: "😜" },
+      { w: "橡皮圈", emoji: "⭕" }
+    ],
+    derived: ["坡", "疲", "波", "破", "被", "披", "彼", "簸", "玻", "頗", "跛"],
+    derivedDetails: [
+      { ch: "坡", rad: "土部（高頻）", words: ["山坡", "斜坡"] },
+      { ch: "疲", rad: "疒部（高頻）", words: ["疲倦", "疲勞"] },
+      { ch: "波", rad: "水部（高頻）", words: ["水波", "奔波"] },
+      { ch: "破", rad: "石部（高頻）", words: ["打破", "破壞"] },
+      { ch: "被", rad: "衣部（高頻）", words: ["棉被", "被動"] },
+      { ch: "披", rad: "手部（高頻）", words: ["披肩", "披上"] },
+      { ch: "玻", rad: "玉部（高頻）", words: ["玻璃"] },
+      { ch: "彼", rad: "彳部（進階）", words: ["彼此"] },
+      { ch: "簸", rad: "竹部（進階）", words: ["顛簸"] },
+      { ch: "頗", rad: "頁部（進階）", words: ["偏頗", "頗為"] },
+      { ch: "跛", rad: "足部（進階）", words: ["跛腳"] }
+    ]
+  }
+};
+
+// 擴充部件字典：確保第三階段文章中任何含有目標聲旁部件的字（如「始、治、置」等）均判為正確
+const EXTENDED_RADICAL_CHARS = {
+  "台": ["台", "臺", "胎", "抬", "跆", "怡", "苔", "始", "治", "殆", "怠", "飴", "貽", "笞", "邰"],
+  "付": ["付", "咐", "附", "符", "府", "腐", "俯", "腑", "駙", "拊"],
+  "主": ["主", "住", "蛀", "注", "柱", "拄", "駐", "註", "往", "旺", "柱"],
+  "直": ["直", "值", "殖", "矗", "植", "置"],
+  "皮": ["皮", "坡", "疲", "波", "破", "被", "披", "彼", "簸", "玻", "頗", "跛", "婆", "菠", "皺"]
+};
+
+const RADICALS = Object.keys(CORE_DATA);
+
+// ==================== 金幣商店：聲旁小屋主題清單 ====================
+const SHOP_HOUSES = [
+  { id: "house_default", name: "溫馨木屋", icon: "🏠", price: 0, desc: "溫暖舒適的預設聲旁小屋" },
+  { id: "house_castle", name: "夢幻城堡", icon: "🏰", price: 40, desc: "把聲旁小屋升級為宏偉城堡" },
+  { id: "house_circus", name: "歡樂馬戲團", icon: "🎪", price: 70, desc: "繽紛熱鬧的馬戲團帳篷" },
+  { id: "house_shrine", name: "日式神社", icon: "⛩️", price: 100, desc: "充滿和風氣息的鳥居建築" },
+  { id: "house_ferris", name: "摩天輪樂園", icon: "🎡", price: 130, desc: "讓小雞在主題樂園裏玩耍" },
+  { id: "house_rocket", name: "太空基地", icon: "🚀", price: 160, desc: "帶小雞飛向宇宙的終極基地" }
+];
+
+// 第二階段：64 條標準書面語例句
+const SENTENCE_BANK = [
+  // 台 (14題)
+  { q: "學校禮堂門前的______比較陡峭，上下時如果不小心便很容易跌倒。", ans: "台階", rad: "台" },
+  { q: "只要走上這幾級石頭______，就能到達山頂的觀景涼亭了。", ans: "台階", rad: "台" },
+  { q: "我們班在今年歌唱比賽的______上齊聲合唱，獲得全場熱烈的掌聲。", ans: "舞台", rad: "台" },
+  { q: "燈光師將聚光燈投射到______中央，準備迎接表演嘉賓出場。", ans: "舞台", rad: "台" },
+  { q: "兩位電競選手登上比賽______，準備展開最後一場總決賽。", ans: "擂台", rad: "台" },
+  { q: "正式的拳擊比賽必須在合規的______上進行，選手亦須戴好護具。", ans: "擂台", rad: "台" },
+  { q: "暑假期間，我和家人去了______旅遊，還在夜市品嚐了珍珠奶茶和鹽酥雞。", ans: "台灣", rad: "台" },
+  { q: "不少香港中學生在畢業旅行時，都喜歡到______體驗環島單車遊。", ans: "台灣", rad: "台" },
+  { q: "下雨過後，公園裏的石頭______變得十分濕滑，走路時必須格外留神。", ans: "台階", rad: "台" },
+  { q: "戲劇學會的同學花了一整個月的時間，精心佈置這次話劇表演的______背景。", ans: "舞台", rad: "台" },
+  { q: "這次校際辯論比賽就像在______上比武一樣激烈，雙方代表都寸步不讓。", ans: "擂台", rad: "台" },
+  { q: "這家小食店售賣的滷肉飯充滿______地道風味，每天放學後都大排長龍。", ans: "台灣", rad: "台" },
+  { q: "爺爺年紀大了，走上圖書館門口的______時需要扶着旁邊的欄杆。", ans: "台階", rad: "台" },
+  { q: "只要你充滿自信並做好準備，任何地方都可以成為你展現才華的______。", ans: "舞台", rad: "台" },
+
+  // 付 (12題)
+  { q: "現在到學校小食部購買小食，直接使用八達通或手機______便可，無須找贖。", ans: "支付", rad: "付" },
+  { q: "網上購物雖然十分方便，但進行電子______時必須小心保護個人密碼。", ans: "支付", rad: "付" },
+  { q: "面對電子遊戲裏極難打敗的終極魔王，我們必須使用特殊道具才能______它。", ans: "對付", rad: "付" },
+  { q: "廚房裏突然出現了一隻大蟑螂，爸爸立刻拿起殺蟲劑去______牠。", ans: "對付", rad: "付" },
+  { q: "下星期既有中英文測驗，又有數學考試，我必須妥善分配時間才能從容______。", ans: "應付", rad: "付" },
+  { q: "只要平時上課專心聽講，這份課堂工作紙絕對可以輕鬆______。", ans: "應付", rad: "付" },
+  { q: "吃完晚飯後，姐姐主動使用電子消費券______這頓飯的費用。", ans: "支付", rad: "付" },
+  { q: "夏天的天氣十分炎熱，我決定買一把便攜式小風扇來______酷熱的高溫。", ans: "對付", rad: "付" },
+  { q: "為了______下個月舉行的校際籃球賽，隊員們每天放學後都留下來加強訓練。", ans: "應付", rad: "付" },
+  { q: "逾期歸還圖書館的書籍需要______小額罰款，所以大家記得準時還書。", ans: "支付", rad: "付" },
+  { q: "這道數學難題非常複雜，我和同桌討論了很久，才想到解題的方法去______它。", ans: "對付", rad: "付" },
+  { q: "面對突如其來的停電事故，商場職員表現得十分冷靜，有條不紊地______現場情況。", ans: "應付", rad: "付" },
+
+  // 主 (14題)
+  { q: "這隻柴犬十分聰明，每當看見______放學回家，就會高興得不停搖尾巴。", ans: "主人", rad: "主" },
+  { q: "這部掉在籃球場上的手提電話，究竟誰才是它的______呢？", ans: "主人", rad: "主" },
+  { q: "訓導______今天在早會上提醒大家，回校時必須保持校服整齊。", ans: "主任", rad: "主" },
+  { q: "課外活動______宣佈，今年的學校陸運會將於十一月在運動場舉行。", ans: "主任", rad: "主" },
+  { q: "這部動畫電影的______雖然起初能力較弱，但經過刻苦訓練後終於成為英雄。", ans: "主角", rad: "主" },
+  { q: "在這次班際話劇比賽中，同學們一致推舉口才最好的志明擔任男______。", ans: "主角", rad: "主" },
+  { q: "這次數學測驗失分的______原因是我看錯了題目要求，下次做卷時一定要圈出關鍵字。", ans: "主要", rad: "主" },
+  { q: "這篇閱讀理解文章的______內容，是介紹香港公共交通工具的歷史發展。", ans: "主要", rad: "主" },
+  { q: "童話故事裏的______通常住在華麗的城堡裏，但現實生活中的我們需要自己收拾房間。", ans: "公主", rad: "主" },
+  { q: "妹妹在主題樂園裏看見裝扮成白雪______的演員，高興得立刻跑過去合照。", ans: "公主", rad: "主" },
+  { q: "我們的______李老師十分關心學生，每天早會都會詢問大家吃了早餐沒有。", ans: "班主任", rad: "主" },
+  { q: "派發成績表之前，______勉勵大家不要只看重分數，更重要的是看到自己的進步。", ans: "班主任", rad: "主" },
+  { q: "成為時間的______，意思是要學會主動規劃每天的溫習與作息時間。", ans: "主人", rad: "主" },
+  { q: "如果同學因病需要請假，家長必須致電回校通知______。", ans: "班主任", rad: "主" },
+
+  // 直 (12題)
+  { q: "繪畫幾何圖形或製作統計表的時候，必須使用______才能把線條畫得整齊。", ans: "直尺", rad: "直" },
+  { q: "我筆袋裏的透明______不小心折斷了，只好暫時向鄰座同學借用。", ans: "直尺", rad: "直" },
+  { q: "正方形和長方形的四個內角，全部都是九十度的______。", ans: "直角", rad: "直" },
+  { q: "木工師傅使用量角工具檢查書桌的邊緣，確保它是一個標準的______。", ans: "直角", rad: "直" },
+  { q: "有遠足人士在高山上意外受傷，政府飛行服務隊立即派出______前往現場救援。", ans: "直升機", rad: "直" },
+  { q: "隨着螺旋槳高速轉動，______慢慢地從停機坪垂直升上天空。", ans: "直升機", rad: "直" },
+  { q: "體育老師要求我們在操場上排成一條整齊的______，不要站得東歪西倒。", ans: "直線", rad: "直" },
+  { q: "在幾何學上，兩點之間最短的距離永遠是一條______。", ans: "直線", rad: "直" },
+  { q: "上視覺藝術課使用美工刀裁切紙張時，用鐵______壓着紙張邊緣會安全得多。", ans: "直尺", rad: "直" },
+  { q: "把這張圓形手工紙對摺再對摺，摺痕交匯處就會形成一個九十度的______。", ans: "直角", rad: "直" },
+  { q: "電視新聞正在直播海上救援過程，畫面中可以看到______在半空中吊起傷者。", ans: "直升機", rad: "直" },
+  { q: "短跑選手在一百米______賽道上全力衝刺，爭取打破校際運動會的紀錄。", ans: "直線", rad: "直" },
+
+  // 皮 (12題)
+  { q: "新買的校服西褲腰圍有點鬆，爸爸幫我繫上一條黑色的______。", ans: "皮帶", rad: "皮" },
+  { q: "上學前檢查儀容時，男同學記得要穿好______並把襯衫束進褲子裏。", ans: "皮帶", rad: "皮" },
+  { q: "秋冬季節天氣特別乾燥，塗抹適量的潤膚膏可以防止______痕癢和脫皮。", ans: "皮膚", rad: "皮" },
+  { q: "到海灘游泳之前一定要塗好防曬用品，以免猛烈的陽光曬傷______。", ans: "皮膚", rad: "皮" },
+  { q: "因為平日上學每天都要穿黑色的______，所以放假時我最喜歡穿輕便的運動鞋外出。", ans: "皮鞋", rad: "皮" },
+  { q: "明天就是開學禮，我今晚特地用鞋油把______擦得光亮潔淨。", ans: "皮鞋", rad: "皮" },
+  { q: "家裏的小貓十分______，經常把桌上的紙巾抓得滿地都是。", ans: "頑皮", rad: "皮" },
+  { q: "表弟小時候非常______，總愛在沙發上跳來跳去，現在長大了卻斯文得多。", ans: "頑皮", rad: "皮" },
+  { q: "購買外賣飯盒時，店員通常會用幾條______把盒子綁緊，防止湯汁漏出來。", ans: "橡皮圈", rad: "皮" },
+  { q: "我把用完的圖畫紙捲成一束，再用一條黃色的______把它箍緊。", ans: "橡皮圈", rad: "皮" },
+  { q: "每天飲用充足的水分和多吃新鮮水果，對保持______健康非常有幫助。", ans: "皮膚", rad: "皮" },
+  { q: "下大雨的時候穿______上學很容易進水，回到課室後雙腳會覺得很不舒服。", ans: "皮鞋", rad: "皮" }
+];
+
+// 第三階段：6 篇標準書面語搞笑文章
+const STORIES = [
+  {
+    title: "第一篇：【台】字特攻：美食週的大胃王擂台",
+    targetRadicals: ["台"],
+    text: "今天是學校的「台灣美食文化週」，小食部前面搭起了一個臨時宣傳舞台，旁邊還用廢舊單車胎和青苔盆栽作裝飾。小息鐘聲一響，練習跆拳道的阿明為了參加「珍珠奶茶大胃王擂台賽」，三步並作兩步地跑上禮堂旁邊的台階。他抬頭站在舞台中央，心情心曠神怡地大聲宣佈：「今天沒有人能夠打敗我！」沒想到負責登記的同學微笑着說：「參賽者請先出示購買券。」阿明摸一摸口袋，才發現自己忘了帶錢包，只好紅着臉走下台階，引得全場同學哈哈大笑。"
+  },
+  {
+    title: "第二篇：【付】字特攻：突擊測驗與臭豆腐的誘惑",
+    targetRadicals: ["付"],
+    text: "下午最後一節課，數學老師突然吩咐大家收起課本進行即堂小測，全班同學都苦思該如何應付！這時，學校附近小食店炸臭豆腐的香味飄進課室，阿強的肚子立刻發出響亮的「咕嚕」聲。他苦笑着對鄰座同學說：「今天午飯時間，我的手機電子支付程式剛好故障，沒能買到足夠的午餐。現在我既要動腦筋應付這份符合中學程度的高難度測驗卷，又要分神對付飢腸轆轆的肚子，真是雙重考驗啊！」幸好老師表示這次只是不計分的練習，大家都頓時鬆了一口氣。"
+  },
+  {
+    title: "第三篇：【主】字特攻：誰才是宣傳片的主角？",
+    targetRadicals: ["主"],
+    text: "今天班主任特意帶了居住在她家裏的胖橘貓回校，協助拍攝校園愛護動物宣傳短片，並提醒大家注意保持安靜。這隻胖貓一見到駐守在禮堂石柱旁的訓導主任，竟然毫不畏懼，還昂起頭邁着優雅的步伐，表現得就像童話故事裏高貴的公主一樣，完全不理會自己真正的主人！這次拍片的主要目的原本是由學生講解預防寵物蛀牙及登記註冊的知識，結果這隻胖貓在鏡頭前呼呼大睡，成為整部短片最受歡迎的唯一主角！"
+  },
+  {
+    title: "第四篇：【直】字特攻：熱愛直線的值日生阿杰",
+    targetRadicals: ["直"],
+    text: "今天是阿杰擔任班上的值日生，他連擺放窗台的綠色植物都必須用直尺量度距離。在視覺藝術課上，老師請大家繪畫「矗立在海邊的未來城市」，阿杰同樣堅持整幅畫都使用直尺來繪製。無論是高樓大廈還是海面線條，他都一定要畫成標準的九十度直角和筆直的直線！老師走到他的座位旁，指着畫紙微笑着問：「阿杰，你用直線構圖十分有個人風格，但你畫在半空中的這架救援直升機，連螺旋槳也是方方正正的直角，它在空中真的很有價值和實用性嗎？」"
+  },
+  {
+    title: "第五篇：【皮】字特攻：開學日的匆忙早晨",
+    targetRadicals: ["皮"],
+    text: "開學日清早，頑皮的弟弟竟然把我上學要用的黑色皮帶藏在棉被下面！我急得滿頭大汗，連臉上的皮膚都漲紅了，只好臨時找出一條舊運動褲的抽繩繫在腰間，再用兩條橡皮圈把過長的褲腳束好。我披上校服外套，擦乾淨玻璃鏡子整理儀容，再穿上擦得發亮的皮鞋走出家門。怎料走下門前的斜坡時，經過一整天奔波訓練後依然疲倦的我，差點踩到小石頭而打破手上的水杯，真是驚險萬分！"
+  },
+  {
+    title: "第六篇：【終極大合集】中四甲班的奇幻陸運會",
+    targetRadicals: ["台", "付", "主", "直", "皮"],
+    text: "年度陸運會當日，班主任與體育主任一起走上司令台的台階，站在中央舞台上宣佈各項比賽正式展開。一向頑皮的阿明報名參加了「趣味裝扮一百米直線障礙賽」，大會吩咐參賽者必須穿上亮晶晶的皮鞋、繫上寬皮帶，並模仿公主優雅地走過平衡木！阿明表示要用自己獨特的平衡感來對付其他班級的強敵，成為全場最受矚目的主角。比賽期間，天空剛好有一架直升機飛過，阿明抬頭看得入神，連套在手腕上的幸運橡皮圈掉在草地植物旁也沒有察覺。另一邊，駐守沙池的值日生正拿着長直尺，仔細檢查跳遠起跳板的直角是否符合規定。完成比賽後，感到十分疲倦的阿明好不容易才應付完緊湊的賽程，立刻用八達通卡支付買了一碗冰涼的豆腐花降溫，還不忘塗抹防曬乳液保護皮膚。大家都笑說這場比賽激烈得就像去了台灣夜市打擂台一樣精彩，只要全情投入，每個人都是運動場上快樂的主人！"
+  }
+];
+
+// ==================== 全局狀態與存檔讀取 ====================
+let coins = parseInt(localStorage.getItem("sr_coins") || "50", 10);
+let combo = 0;
+let ownedHouses = JSON.parse(localStorage.getItem("sr_owned_houses") || '["house_default"]');
+let equippedHouse = localStorage.getItem("sr_equipped_house") || "house_default";
+
+let currentMode = "learn";
+let currentLearnRadical = "台";
+
+function saveProgress() {
+  localStorage.setItem("sr_coins", coins);
+  localStorage.setItem("sr_owned_houses", JSON.stringify(ownedHouses));
+  localStorage.setItem("sr_equipped_house", equippedHouse);
+}
+
+function getHouseIcon() {
+  const found = SHOP_HOUSES.find(h => h.id === equippedHouse);
+  return found ? found.icon : "🏠";
+}
+
+// 階段 1A 狀態
+let s1aRound = 1;
+let s1aActiveRadicals = [];
+let s1aChicks = [];
+let selectedChickId = null;
+let chickMoveTimer = null;
+
+// 階段 1B 狀態
+let s1bRound = 1;
+let s1bQuestion = 1;
+let s1bTargetRadical = "台";
+let s1bOptions = [];
+
+// 階段 1C（打地鼠）狀態
+let s1cRound = 1;
+let s1cHitsInRound = 0;
+let s1cTargetRadical = "台";
+let s1cMoles = [];
+let moleTimer = null;
+
+// 階段 2 狀態
+let s2Round = 1;
+let s2Question = 1;
+let s2ShuffledBank = [];
+let s2CurrentItem = null;
+let s2CurrentOptions = [];
+let s2Eliminated = new Set();
+
+// 階段 3 狀態
+let s3Round = 0;
+let s3FoundIndices = new Set();
+let s3HintedIndex = null;
+let s3TotalTargets = 0;
+
+// ==================== 語音合成 (粵語) ====================
+function speakCantonese(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'zh-HK';
+  utter.rate = 0.9;
+  window.speechSynthesis.speak(utter);
+}
+
+function updateHeaderStats() {
+  document.getElementById("coin-count").innerText = coins;
+  document.getElementById("combo-count").innerText = combo;
+  saveProgress();
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  clearInterval(chickMoveTimer);
+  clearInterval(moleTimer);
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  const tabBtn = document.getElementById("tab-" + mode);
+  if (tabBtn) tabBtn.classList.add("active");
+
+  if (mode === "learn") renderLearnMode();
+  else if (mode === "stage1a") initStage1A();
+  else if (mode === "stage1b") initStage1B();
+  else if (mode === "stage1c") initStage1C();
+  else if (mode === "stage2") initStage2();
+  else if (mode === "stage3") initStage3();
+  else if (mode === "shop") renderShopMode();
+}
+
+// ==================== 學習模式 ====================
+function renderLearnMode() {
+  const data = CORE_DATA[currentLearnRadical];
+  const area = document.getElementById("content-area");
+  area.innerHTML = `
+    <div class="card">
+      <h2>📖 聲旁學習卡（點擊字卡可聽粵語讀音）</h2>
+      <div class="radical-tabs">
+        ${RADICALS.map(r => `
+          <button class="radical-tab ${r === currentLearnRadical ? 'active' : ''}"
+                  onclick="selectLearnRadical('${r}')">${r}</button>
+        `).join("")}
+      </div>
+      <div style="font-size: 1.3rem; margin-bottom: 10px;">
+        目標聲旁：<strong style="font-size:2rem; color:var(--primary);">${currentLearnRadical}</strong>
+        <button class="btn" onclick="speakCantonese('${currentLearnRadical}')">🔊 聽聲旁讀音</button>
+      </div>
+      <h3>📌 一階：基本字配詞（點擊朗讀）</h3>
+      <div class="word-grid">
+        ${data.words.map(item => `
+          <div class="word-item" onclick="speakCantonese('${item.w}')">
+            <div class="word-emoji">${item.emoji}</div>
+            <div class="word-text">${item.w}</div>
+          </div>
+        `).join("")}
+      </div>
+      <h3 style="margin-top:28px;">🧩 二階：含有「${currentLearnRadical}」聲旁的延伸形聲字及配詞（點擊朗讀）</h3>
+      <div class="derived-grid">
+        ${data.derivedDetails.map(item => `
+          <div class="derived-card" onclick="speakCantonese('${item.ch}，${item.words.join("，")}')">
+            <div class="derived-char">${item.ch}</div>
+            <div class="derived-rad-tag">${item.rad}</div>
+            <div class="derived-words">${item.words.join(" ／ ")}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function selectLearnRadical(r) {
+  currentLearnRadical = r;
+  speakCantonese(r);
+  renderLearnMode();
+}
+
+// ==================== 第一階段 A：小雞回屋 ====================
+function initStage1A() {
+  s1aRound = 1;
+  startS1ARound();
+}
+
+function startS1ARound() {
+  selectedChickId = null;
+  const shuffled = [...RADICALS].sort(() => Math.random() - 0.5);
+  const houseCount = combo >= 8 ? 3 : 2;
+  s1aActiveRadicals = shuffled.slice(0, houseCount);
+
+  generateS1AChicks();
+  renderStage1A();
+
+  clearInterval(chickMoveTimer);
+  chickMoveTimer = setInterval(moveChicksRandomly, 1800);
+}
+
+function generateS1AChicks() {
+  s1aChicks = [];
+  for (let i = 0; i < 8; i++) {
+    const rad = s1aActiveRadicals[i % s1aActiveRadicals.length];
+    const pool = CORE_DATA[rad].derived;
+    const ch = pool[Math.floor(Math.random() * pool.length)];
+    s1aChicks.push({
+      id: "chick-" + i,
+      char: ch,
+      radical: rad,
+      done: false,
+      x: Math.floor(Math.random() * 75) + 5,
+      y: Math.floor(Math.random() * 60) + 10
+    });
+  }
+}
+
+function ensureThirdHouseIfCombo8() {
+  if (combo >= 8 && s1aActiveRadicals.length === 2) {
+    const remaining = RADICALS.filter(r => !s1aActiveRadicals.includes(r));
+    const thirdRad = remaining[Math.floor(Math.random() * remaining.length)];
+    s1aActiveRadicals.push(thirdRad);
+    s1aChicks.forEach((c, idx) => {
+      if (!c.done && idx % 2 === 0) {
+        c.radical = thirdRad;
+        const pool = CORE_DATA[thirdRad].derived;
+        c.char = pool[Math.floor(Math.random() * pool.length)];
+      }
+    });
+  }
+}
+
+function useS1AAutoSendHint() {
+  const remainingChicks = s1aChicks.filter(c => !c.done);
+  if (coins < 15 || remainingChicks.length === 0) return;
+  coins -= 15;
+  updateHeaderStats();
+  const targetChick = remainingChicks[0];
+  checkChickAnswer(targetChick.id, targetChick.radical, true);
+}
+
+function renderStage1A(feedbackMsg = "請將小雞拖曳到相應的聲旁小屋！（或先點擊小雞，再點擊小屋）") {
+  const area = document.getElementById("content-area");
+  const remaining = s1aChicks.filter(c => !c.done).length;
+  const houseIcon = getHouseIcon();
+  const canUseHint = coins >= 15 && remaining > 0;
+
+  area.innerHTML = `
+    <div class="card">
+      <h2>🐥 第一階段A：小雞回屋（第 ${s1aRound} / 8 回合｜本回合剩餘：${remaining} 題）</h2>
+      <div class="feedback" id="s1a-feedback">${feedbackMsg}</div>
+      <div style="margin-bottom: 8px;">
+        <button class="btn btn-purple" ${canUseHint ? "" : "disabled"} onclick="useS1AAutoSendHint()">
+          💡 花費 15 金幣：自動送 1 隻小雞回正確小屋
+        </button>
+      </div>
+      <div class="houses-area">
+        ${s1aActiveRadicals.map(rad => `
+          <div class="house"
+               ondragover="event.preventDefault(); this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleDropToHouse(event, '${rad}')"
+               onclick="handleHouseClick('${rad}')">
+            <div class="house-roof">${houseIcon}</div>
+            <div class="house-radical">${rad}</div>
+            <div style="font-size:0.9rem; color:#666;">聲旁小屋</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="pen-area" id="pen-area">
+        ${s1aChicks.filter(c => !c.done).map(c => `
+          <div class="chick ${selectedChickId === c.id ? 'selected' : ''}"
+               id="${c.id}"
+               draggable="true"
+               style="left:${c.x}%; top:${c.y}%;"
+               ondragstart="handleChickDragStart(event, '${c.id}')"
+               onclick="handleChickClick('${c.id}', '${c.char}')">
+            <div class="chick-icon">🐥</div>
+            <div class="chick-char">${c.char}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function moveChicksRandomly() {
+  if (currentMode !== "stage1a") return;
+  s1aChicks.forEach(c => {
+    if (!c.done) {
+      c.x = Math.max(4, Math.min(84, c.x + (Math.random() * 24 - 12)));
+      c.y = Math.max(6, Math.min(68, c.y + (Math.random() * 24 - 12)));
+      const el = document.getElementById(c.id);
+      if (el) {
+        el.style.left = c.x + "%";
+        el.style.top = c.y + "%";
+      }
+    }
+  });
+}
+
+function handleChickDragStart(e, id) {
+  selectedChickId = id;
+  e.dataTransfer.setData("text/plain", id);
+}
+
+function handleChickClick(id, ch) {
+  selectedChickId = id;
+  speakCantonese(ch);
+  renderStage1A(`已選中小雞「${ch}」，請點擊上方的聲旁小屋！`);
+}
+
+function handleDropToHouse(e, rad) {
+  e.preventDefault();
+  const id = e.dataTransfer.getData("text/plain") || selectedChickId;
+  checkChickAnswer(id, rad);
+}
+
+function handleHouseClick(rad) {
+  if (!selectedChickId) return;
+  checkChickAnswer(selectedChickId, rad);
+}
+
+function checkChickAnswer(id, targetRad, isHint = false) {
+  const chick = s1aChicks.find(c => c.id === id);
+  if (!chick || chick.done) return;
+
+  if (chick.radical === targetRad) {
+    chick.done = true;
+    if (!isHint) {
+      coins += 10;
+      combo += 1;
+    }
+    selectedChickId = null;
+    speakCantonese(chick.char);
+    updateHeaderStats();
+
+    let msg = isHint
+      ? `💡 已使用金幣提示：「${chick.char}」已回到「${targetRad}」聲旁小屋！`
+      : `✅ 答對了！「${chick.char}」含有「${targetRad}」聲旁！（+10 金幣）`;
+    if (combo >= 8 && s1aActiveRadicals.length === 2) {
+      ensureThirdHouseIfCombo8();
+      msg = `🔥 連續答對 8 題！成功解鎖第 3 間聲旁小屋挑戰！`;
+    }
+
+    const left = s1aChicks.filter(c => !c.done).length;
+    if (left === 0) {
+      if (s1aRound < 8) {
+        s1aRound++;
+        setTimeout(() => startS1ARound(), 900);
+        renderStage1A(`🎉 完成本回合！即將進入第 ${s1aRound} 回合...`);
+      } else {
+        clearInterval(chickMoveTimer);
+        renderStage1A(`🏆 恭喜完成全部 8 個回合！可以前往小屋商店升級或進入下一階段！`);
+      }
+    } else {
+      renderStage1A(msg);
+    }
+  } else {
+    combo = 0;
+    updateHeaderStats();
+    renderStage1A(`❌ 再試一次！「${chick.char}」並不包含「${targetRad}」聲旁。`);
+  }
+}
+
+// ==================== 第一階段 B：聽音餵小雞 ====================
+function initStage1B() {
+  s1bRound = 1;
+  s1bQuestion = 1;
+  generateS1BQuestion();
+}
+
+function generateS1BQuestion() {
+  s1bTargetRadical = RADICALS[Math.floor(Math.random() * RADICALS.length)];
+  const correctPool = CORE_DATA[s1bTargetRadical].derived;
+  const correctChar = correctPool[Math.floor(Math.random() * correctPool.length)];
+
+  const otherRadicals = RADICALS.filter(r => r !== s1bTargetRadical);
+  const distractors = [];
+  while (distractors.length < 3) {
+    const r = otherRadicals[Math.floor(Math.random() * otherRadicals.length)];
+    const ch = CORE_DATA[r].derived[Math.floor(Math.random() * CORE_DATA[r].derived.length)];
+    if (!distractors.some(d => d.char === ch)) {
+      distractors.push({ char: ch, correct: false });
+    }
+  }
+
+  s1bOptions = [{ char: correctChar, correct: true }, ...distractors].sort(() => Math.random() - 0.5);
+  renderStage1B();
+  setTimeout(() => speakCantonese(s1bTargetRadical), 300);
+}
+
+function renderStage1B(msg = "請聆聽讀音，將小雞拖曳（或直接點擊）到含有該聲旁的單字上！") {
+  const area = document.getElementById("content-area");
+  area.innerHTML = `
+    <div class="card">
+      <h2>🔊 第一階段B：聽音尋字（第 ${s1bRound} / 8 回合｜第 ${s1bQuestion} / 8 題）</h2>
+      <div class="feedback">${msg}</div>
+      <div class="listen-stage">
+        <button class="btn btn-secondary" style="font-size:1.3rem;" onclick="speakCantonese('${s1bTargetRadical}')">
+          🔊 播放目標聲旁讀音
+        </button>
+        <div class="draggable-chick-hero" draggable="true" id="hero-chick">🐥</div>
+        <div style="color:#666;">（可將小雞拖曳到下方單字，或直接點擊目標單字）</div>
+        <div class="target-chars-grid">
+          ${s1bOptions.map((opt, idx) => `
+            <div class="char-target-box"
+                 ondragover="event.preventDefault()"
+                 ondrop="checkS1BAnswer(${idx})"
+                 onclick="checkS1BAnswer(${idx})">
+              ${opt.char}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function checkS1BAnswer(idx) {
+  const picked = s1bOptions[idx];
+  if (picked.correct) {
+    coins += 10;
+    combo += 1;
+    updateHeaderStats();
+    speakCantonese(picked.char);
+    if (s1bQuestion < 8) {
+      s1bQuestion++;
+      renderStage1B(`✅ 答對了！「${picked.char}」含有「${s1bTargetRadical}」聲旁！（+10 金幣）`);
+      setTimeout(generateS1BQuestion, 900);
+    } else if (s1bRound < 8) {
+      s1bRound++;
+      s1bQuestion = 1;
+      renderStage1B(`🎉 完成本回合！即將進入第 ${s1bRound} 回合...`);
+      setTimeout(generateS1BQuestion, 1000);
+    } else {
+      renderStage1B(`🏆 恭喜完成第一階段B全部 8 個回合！`);
+    }
+  } else {
+    combo = 0;
+    updateHeaderStats();
+    renderStage1B(`❌ 答案不正確，請再聽一次讀音並重試！`);
+    speakCantonese(s1bTargetRadical);
+  }
+}
+
+// ==================== 第一階段 C：打地鼠（聽音打延伸形聲字配詞） ====================
+function initStage1C() {
+  s1cRound = 1;
+  startS1CRound();
+}
+
+function startS1CRound() {
+  s1cHitsInRound = 0;
+  s1cTargetRadical = RADICALS[(s1cRound - 1) % RADICALS.length];
+  if (s1cRound > 5) {
+    s1cTargetRadical = RADICALS[Math.floor(Math.random() * RADICALS.length)];
+  }
+  s1cMoles = Array.from({ length: 6 }, () => ({ up: false, word: "", char: "", rad: "", hit: false }));
+  renderStage1C();
+  setTimeout(() => speakCantonese(s1cTargetRadical), 300);
+
+  clearInterval(moleTimer);
+  popRandomMoles();
+  moleTimer = setInterval(popRandomMoles, 2100);
+}
+
+function getDerivedWordsPoolByRadical(rad) {
+  const list = [];
+  CORE_DATA[rad].derivedDetails.forEach(item => {
+    item.words.forEach(w => {
+      list.push({ word: w, char: item.ch, rad: rad });
+    });
+  });
+  return list;
+}
+
+function popRandomMoles() {
+  if (currentMode !== "stage1c") return;
+  const targetPool = getDerivedWordsPoolByRadical(s1cTargetRadical);
+  const otherRads = RADICALS.filter(r => r !== s1cTargetRadical);
+  const otherPool = [];
+  otherRads.forEach(r => otherPool.push(...getDerivedWordsPoolByRadical(r)));
+
+  const activeIndices = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5).slice(0, 3);
+  const targetHoleIdx = activeIndices[0];
+
+  for (let i = 0; i < 6; i++) {
+    if (i === targetHoleIdx) {
+      const pick = targetPool[Math.floor(Math.random() * targetPool.length)];
+      s1cMoles[i] = { up: true, word: pick.word, char: pick.char, rad: pick.rad, hit: false };
+    } else if (activeIndices.includes(i)) {
+      const useTarget = Math.random() < 0.35;
+      const pool = useTarget ? targetPool : otherPool;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      s1cMoles[i] = { up: true, word: pick.word, char: pick.char, rad: pick.rad, hit: false };
+    } else {
+      s1cMoles[i] = { up: false, word: "", char: "", rad: "", hit: false };
+    }
+  }
+  updateMoleDOM();
+}
+
+function renderStage1C(msg = "請聆聽目標聲旁讀音，敲擊頭上頂着「該聲旁延伸配詞」的地鼠！") {
+  const area = document.getElementById("content-area");
+  area.innerHTML = `
+    <div class="card">
+      <h2>🔨 第一階段C：打地鼠（第 ${s1cRound} / 8 回合｜本回合進度：${s1cHitsInRound} / 8）</h2>
+      <div class="feedback" id="s1c-feedback">${msg}</div>
+      <div style="margin: 10px 0;">
+        <button class="btn btn-secondary" style="font-size:1.25rem;" onclick="speakCantonese('${s1cTargetRadical}')">
+          🔊 重播本回合目標聲旁讀音
+        </button>
+      </div>
+      <div class="mole-grid">
+        ${s1cMoles.map((m, i) => `
+          <div class="mole-hole">
+            <div class="mole-entity ${m.up ? 'up' : ''}" id="mole-${i}" onclick="whackMole(${i})">
+              <div class="mole-word-plate" id="mole-word-${i}">${m.word}</div>
+              <div class="mole-face">🐹</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function updateMoleDOM() {
+  for (let i = 0; i < 6; i++) {
+    const el = document.getElementById("mole-" + i);
+    const wordEl = document.getElementById("mole-word-" + i);
+    if (!el || !wordEl) continue;
+    const m = s1cMoles[i];
+    wordEl.innerText = m.word;
+    if (m.up && !m.hit) el.classList.add("up");
+    else el.classList.remove("up");
+  }
+}
+
+function whackMole(idx) {
+  const m = s1cMoles[idx];
+  if (!m || !m.up || m.hit) return;
+  m.hit = true;
+  m.up = false;
+  updateMoleDOM();
+
+  const fb = document.getElementById("s1c-feedback");
+  if (m.rad === s1cTargetRadical) {
+    coins += 12;
+    combo += 1;
+    s1cHitsInRound += 1;
+    updateHeaderStats();
+    speakCantonese(m.word);
+
+    if (s1cHitsInRound >= 8) {
+      clearInterval(moleTimer);
+      if (s1cRound < 8) {
+        s1cRound++;
+        renderStage1C(`🎉 太棒了！你已完成本回合 8 次擊中！即將進入第 ${s1cRound} 回合...`);
+        setTimeout(startS1CRound, 1200);
+      } else {
+        renderStage1C(`🏆 恭喜你完成第一階段C：打地鼠全部 8 個回合！`);
+      }
+    } else {
+      renderStage1C(`✅ 打中了！「${m.word}」的「${m.char}」含有「${s1cTargetRadical}」聲旁！（+12 金幣）`);
+    }
+  } else {
+    combo = 0;
+    updateHeaderStats();
+    if (fb) fb.innerText = `❌ 打錯了！「${m.word}」的「${m.char}」不是這個聲旁喔，請再聽一次讀音！`;
+    speakCantonese(s1cTargetRadical);
+  }
+}
+
+// ==================== 第二階段：例句詞語配對（支援金幣刪去錯誤選項） ====================
+function initStage2() {
+  s2Round = 1;
+  s2Question = 1;
+  s2ShuffledBank = [...SENTENCE_BANK].sort(() => Math.random() - 0.5);
+  loadS2Question();
+}
+
+function loadS2Question() {
+  s2Eliminated = new Set();
+  const index = ((s2Round - 1) * 8 + (s2Question - 1)) % s2ShuffledBank.length;
+  s2CurrentItem = s2ShuffledBank[index];
+
+  const sameRadWords = CORE_DATA[s2CurrentItem.rad].words.map(w => w.w).filter(w => w !== s2CurrentItem.ans);
+  const sameRadDistractor = sameRadWords[Math.floor(Math.random() * sameRadWords.length)];
+
+  const otherRadicals = RADICALS.filter(r => r !== s2CurrentItem.rad);
+  const otherWordsPool = [];
+  otherRadicals.forEach(r => {
+    CORE_DATA[r].words.forEach(w => otherWordsPool.push(w.w));
+  });
+  otherWordsPool.sort(() => Math.random() - 0.5);
+
+  s2CurrentOptions = [
+    s2CurrentItem.ans,
+    sameRadDistractor,
+    otherWordsPool[0],
+    otherWordsPool[1]
+  ].sort(() => Math.random() - 0.5);
+
+  renderStage2();
+}
+
+function useS2FiftyFifty() {
+  if (coins < 20 || s2Eliminated.size > 0) return;
+  coins -= 20;
+  updateHeaderStats();
+
+  const wrongOpts = s2CurrentOptions.filter(o => o !== s2CurrentItem.ans);
+  wrongOpts.sort(() => Math.random() - 0.5);
+  s2Eliminated.add(wrongOpts[0]);
+  s2Eliminated.add(wrongOpts[1]);
+  renderStage2("💡 已花費 20 金幣，為你刪去了 2 個錯誤選項！");
+}
+
+function renderStage2(msg = "請根據句子語境，選出最合適的基本字配詞：") {
+  const area = document.getElementById("content-area");
+  const canUseHint = coins >= 20 && s2Eliminated.size === 0;
+
+  area.innerHTML = `
+    <div class="card">
+      <h2>📝 第二階段：詞語配對（第 ${s2Round} / 8 回合｜第 ${s2Question} / 8 題）</h2>
+      <div class="feedback">${msg}</div>
+      <div style="margin-bottom: 10px;">
+        <button class="btn btn-purple" ${canUseHint ? "" : "disabled"} onclick="useS2FiftyFifty()">
+          💡 花費 20 金幣：刪去 2 個錯誤選項
+        </button>
+      </div>
+      <div class="sentence-box">${s2CurrentItem.q}</div>
+      <div class="options-grid">
+        ${s2CurrentOptions.map(opt => {
+          const isElim = s2Eliminated.has(opt);
+          return `
+            <button class="option-btn ${isElim ? 'eliminated' : ''}"
+                    ${isElim ? 'disabled' : ''}
+                    onclick="checkS2Answer('${opt}')">${opt}</button>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function checkS2Answer(selected) {
+  if (selected === s2CurrentItem.ans) {
+    coins += 15;
+    combo += 1;
+    updateHeaderStats();
+    speakCantonese(selected);
+    if (s2Question < 8) {
+      s2Question++;
+      loadS2Question();
+    } else if (s2Round < 8) {
+      s2Round++;
+      s2Question = 1;
+      loadS2Question();
+    } else {
+      document.getElementById("content-area").innerHTML = `
+        <div class="card">
+          <h2>🏆 恭喜完成第二階段全部 64 條例句挑戰！</h2>
+          <button class="btn btn-success" onclick="switchMode('stage3')">前往第三階段：搞笑文章尋寶 ➔</button>
+        </div>
+      `;
+    }
+  } else {
+    combo = 0;
+    updateHeaderStats();
+    renderStage2(`❌ 「${selected}」放在這裏語意不通順，請再試一次！`);
+  }
+}
+
+// ==================== 第三階段：搞笑文章尋寶 ====================
+function initStage3() {
+  s3Round = 0;
+  loadS3Story();
+}
+
+function isTargetCharInStory(ch, targetRads) {
+  for (const r of targetRads) {
+    if (ch === r) return true;
+    if (CORE_DATA[r].derived.includes(ch)) return true;
+    if (EXTENDED_RADICAL_CHARS[r] && EXTENDED_RADICAL_CHARS[r].includes(ch)) return true;
+  }
+  return false;
+}
+
+function loadS3Story() {
+  s3FoundIndices = new Set();
+  s3HintedIndex = null;
+  const story = STORIES[s3Round];
+  const chars = Array.from(story.text);
+  s3TotalTargets = chars.filter(ch => isTargetCharInStory(ch, story.targetRadicals)).length;
+  renderStage3();
+}
+
+function useS3RadarHint() {
+  if (coins < 15) return;
+  const story = STORIES[s3Round];
+  const chars = Array.from(story.text);
+  const unfound = [];
+  chars.forEach((ch, idx) => {
+    if (!s3FoundIndices.has(idx) && isTargetCharInStory(ch, story.targetRadicals)) {
+      unfound.push(idx);
+    }
+  });
+  if (unfound.length === 0) return;
+
+  coins -= 15;
+  updateHeaderStats();
+  s3HintedIndex = unfound[0];
+  renderStage3(`💡 雷達提示已啟動！請留意文章中閃爍黃色光芒的目標字！`);
+}
+
+function renderStage3(msg = "") {
+  const story = STORIES[s3Round];
+  const chars = Array.from(story.text);
+  const defaultMsg = `請點選出文章中所有含有【${story.targetRadicals.join("、")}】聲旁的字！（已找到：${s3FoundIndices.size} / ${s3TotalTargets}）`;
+  const canUseRadar = coins >= 15 && s3FoundIndices.size < s3TotalTargets;
+
+  const area = document.getElementById("content-area");
+  area.innerHTML = `
+    <div class="card">
+      <h2>📰 第三階段：搞笑文章尋寶（第 ${s3Round + 1} / 6 回合｜不限時）</h2>
+      <h3>${story.title}</h3>
+      <div class="feedback">${msg || defaultMsg}</div>
+      <div style="margin-bottom: 10px;">
+        <button class="btn btn-purple" ${canUseRadar ? "" : "disabled"} onclick="useS3RadarHint()">
+          🔍 花費 15 金幣：雷達提示 1 個目標字
+        </button>
+      </div>
+      <div class="story-box">
+        ${chars.map((ch, idx) => {
+          let cls = "story-char";
+          if (s3FoundIndices.has(idx)) cls += " found";
+          else if (s3HintedIndex === idx) cls += " hint-flash";
+          return `
+            <span class="${cls}"
+                  id="story-ch-${idx}"
+                  onclick="handleStoryCharClick(${idx}, '${ch}')">${ch}</span>
+          `;
+        }).join("")}
+      </div>
+      <div style="margin-top: 15px;">
+        ${s3Round > 0 ? `<button class="btn" onclick="s3Round--; loadS3Story();">⬅ 上一篇</button>` : ""}
+        ${s3Round < STORIES.length - 1 ? `<button class="btn btn-secondary" onclick="s3Round++; loadS3Story();">下一篇 ➔</button>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function handleStoryCharClick(idx, ch) {
+  const story = STORIES[s3Round];
+  if (s3FoundIndices.has(idx)) return;
+
+  if (isTargetCharInStory(ch, story.targetRadicals)) {
+    s3FoundIndices.add(idx);
+    if (s3HintedIndex === idx) s3HintedIndex = null;
+    coins += 5;
+    combo += 1;
+    updateHeaderStats();
+    speakCantonese(ch);
+
+    if (s3FoundIndices.size === s3TotalTargets) {
+      if (s3Round < STORIES.length - 1) {
+        renderStage3(`🎉 做得好！你已找齊本篇所有目標字！請點擊下方「下一篇」繼續挑戰！`);
+      } else {
+        renderStage3(`🏆 大滿貫！你已完成全部 6 篇搞笑文章尋寶挑戰！`);
+      }
+    } else {
+      renderStage3();
+    }
+  } else {
+    const el = document.getElementById("story-ch-" + idx);
+    if (el) el.classList.add("wrong");
+  }
+}
+
+// ==================== 🏠 聲旁小屋主題商店 ====================
+function renderShopMode(msg = "使用過關賺取的金幣，升級第一階段的聲旁小屋主題，或在各關卡使用金幣求助道具！") {
+  const area = document.getElementById("content-area");
+  area.innerHTML = `
+    <div class="card">
+      <h2>🏠 聲旁小屋主題商店（目前擁有：🪙 ${coins} 金幣）</h2>
+      <div class="feedback" style="color:var(--purple);">${msg}</div>
+
+      <div class="shop-grid">
+        ${SHOP_HOUSES.map(item => {
+          const isOwned = ownedHouses.includes(item.id);
+          const isEquipped = equippedHouse === item.id;
+          let btnHtml = "";
+          if (isEquipped) {
+            btnHtml = `<button class="btn btn-success" disabled>✅ 使用中</button>`;
+          } else if (isOwned) {
+            btnHtml = `<button class="btn" onclick="equipHouse('${item.id}')">套用主題</button>`;
+          } else {
+            btnHtml = `<button class="btn btn-secondary" ${coins < item.price ? 'disabled' : ''} onclick="buyHouse('${item.id}', ${item.price})">🪙 ${item.price} 金幣購買</button>`;
+          }
+          return `
+            <div class="shop-item ${isEquipped ? 'equipped' : ''}">
+              <div>
+                <div class="shop-preview">${item.icon}</div>
+                <div class="shop-name">${item.name}</div>
+                <div class="shop-desc">${item.desc}</div>
+              </div>
+              ${btnHtml}
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function buyHouse(id, price) {
+  if (coins < price || ownedHouses.includes(id)) return;
+  coins -= price;
+  ownedHouses.push(id);
+  equippedHouse = id;
+  updateHeaderStats();
+  renderShopMode(`🎉 購買成功！第一階段的聲旁小屋已升級！`);
+}
+
+function equipHouse(id) {
+  if (!ownedHouses.includes(id)) return;
+  equippedHouse = id;
+  updateHeaderStats();
+  renderShopMode(`✨ 已套用新的聲旁小屋主題！`);
+}
+
+// 初始化顯示
+updateHeaderStats();
+renderLearnMode();
+</script>
+</body>
+</html>
